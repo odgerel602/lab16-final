@@ -6,6 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * ЭХЛЭЛИЙН тестүүд — ангиудын ДУНДААС авсан "аюулгүй" утгууд.
@@ -68,4 +71,52 @@ class TicketPricingTest {
         assertEquals(8500, tp.finalPrice(30, false, 10));
     }
 
+    @ParameterizedTest(name = "basePrice({0}) = {1}")
+    @CsvSource({
+        "-2, 0",
+        "-1, 0",
+        "0, 0",
+        "5, 0",
+        "6, 5000",
+        "17, 5000",
+        "18, 10000",
+        "64, 10000",
+        "65, 4000",
+        "120, 4000",
+        "121, 0",
+        "122, 0"
+    })
+    @DisplayName("basePrice: EP/BVA зааг утгууд")
+    void basePriceAtBoundaries(int age, int expected) {
+        if (age < 0 || age > 120) {
+            assertThrows(IllegalArgumentException.class, () -> tp.basePrice(age));
+        } else {
+            assertEquals(expected, tp.basePrice(age));
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {-2, -1, 121, 122})
+    @DisplayName("basePrice: хүчингүй насын утгууд")
+    void invalidAgeThrows(int age) {
+        assertThrows(IllegalArgumentException.class, () -> tp.basePrice(age));
+    }
+
+    @Test
+    @DisplayName("finalPrice: 9 хүний бүлэг хөнгөлөлтгүй")
+    void groupOfNineNoDiscount() {
+        assertEquals(10000, tp.finalPrice(30, false, 9));
+    }
+
+    @Test
+    @DisplayName("finalPrice: амралтын өдөр яг 20 хувийн нэмэгдэл")
+    void weekendExactIncrease() {
+        assertEquals(12000, tp.finalPrice(30, true, 1));
+    }
+
+    @Test
+    @DisplayName("finalPrice: амралтын өдөр, 10 хүний бүлэг хөнгөлөлттэй")
+    void weekendAndGroupExactPrice() {
+        assertEquals(10200, tp.finalPrice(30, true, 10));
+    }
 }
