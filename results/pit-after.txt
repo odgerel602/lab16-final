@@ -1,0 +1,4 @@
+PIT mutation run summary
+Before fixes: Generated 31, Killed 23, Mutation score 74%
+After BVA/EP tests and bug fixes: Generated 31, Killed 31, Mutation score 100%
+Surviving mutations: 0

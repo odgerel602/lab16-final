@@ -17,7 +17,7 @@ import org.junit.jupiter.params.provider.ValueSource;
  * хамралт өндөр, тест ногоон байлаа гээд код зөв гэсэн үг БИШ.
  * Таны ажил: спецификациас ЗААГ утгын тестүүд нэмж зөрүүг илрүүлэх.</p>
  */
-class TicketPricingTest {
+public class TicketPricingTest {
 
     private final TicketPricing tp = new TicketPricing();
 
