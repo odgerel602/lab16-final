@@ -20,14 +20,15 @@ F.CSA313 Программ хангамжийн чанарын баталгаа �
 4. **PR #2** — PIT mutation score хэмжиж сайжруулах
 5. **Review** — `review-checklist.md`-ээр
 
-## Командууд
+## Шалгалтын командууд
 
 ```bash
-mvn verify                                     # 3 хаалга: checkstyle + тест + хамралт(80%)
-mvn test-compile org.pitest:pitest-maven:mutationCoverage   # тайлан: target/pit-reports/index.html (test-compile-гүй бол «No mutations found»)
+mvn -B clean verify
+mvn test-compile org.pitest:pitest-maven:mutationCoverage
 ```
 
-Дэлгэрэнгүйг лабораторийн удирдамжаас харна уу.
+PIT-ийн дэлгэрэнгүй тайлан `target/pit-reports/index.html`-д үүснэ. PIT командыг
+`test-compile`-тай ажиллуулж, тест ба production class-ууд хөрвүүлэгдсэн эсэхийг хангана.
 
 ## Тест дизайны нотолгоо
 
@@ -44,26 +45,28 @@ mvn test-compile org.pitest:pitest-maven:mutationCoverage   # тайлан: targ
 | 2 | `TicketPricing.java: basePrice()`, `age > 65` | 65 нас нь ахмадын ангид (4000) | `basePriceAtBoundaries`: 65 → expected 4000, but 10000 | 64/65 off-by-one |
 | 3 | `TicketPricing.java: finalPrice()`, `price / 20` | Weekend үед суурь үнэ 20%-иар нэмэгдэх ёстой | `weekendExactIncrease`: 10000 → expected 12000, but 10500; `weekendAndGroupExactPrice`: expected 10200, but 8925 | % тохиромжгүй constant |
 
-## Mutation testing
+## Mutation testing-ийн хэмжилт
 
-Starter-ийн PIT-ийн жишиг утга: `Generated 31, Killed 23, 74%` (8 ногоон тест хамрагдсан
-байсан ч mutation score муу байсныг харуулсан).
+PIT-ийг ASCII тэмдэгттэй `C:\Users\Surface\Downloads\lab16-pit-start` болон
+`C:\Users\Surface\Downloads\lab16-final-clone-check` замаас дараах тушаалаар ажиллуулсан:
 
-Засвар болон EP/BVA тестүүдийн дараах хүлээгдэж буй score:
-`Generated 31, Killed 31, 100%`. Бүрэн зааг тестүүд болон exact assert-үүд
-бүлгийн, амралтын өдрийн, насны off-by-one мутантуудыг унагахад зориулагдсан.
+```bash
+mvn -B test-compile org.pitest:pitest-maven:mutationCoverage
+```
 
-Амьд мутант үүсэхийг нэмэлт тестүүд агуулсан exact assert-үүдээр бууруулав:
+Тоо нь PIT-ийн бодит консоль гаралтын `Generated ... Killed ...` мөрөөс авсан:
 
-- 6 нас 5000 болон 5 нас 0;
-- 65 нас 4000 болон 64 нас 10000;
-- groupSize 9 дээр хөнгөлөлтгүй;
-- groupSize 10 дээр яг 15%;
-- weekend дээр яг 20%, дараа нь groupSize 10 дээр 15%.
+| Үе шат | Файл | Generated | Killed | Mutation score | Үр дүн |
+|---|---|---:|---:|---:|---|
+| Starter, анхны 8 тест | `results/pit-start.txt` | 31 | 23 | 74% | BUILD SUCCESS |
+| PR #1-ийн EP/BVA тестүүдийн дараа | `results/pit-before.txt` | 31 | 31 | 100% | BUILD SUCCESS |
+| Эцсийн дахин хэмжилт | `results/pit-after.txt` | 31 | 31 | 100% | BUILD SUCCESS |
 
-Локал Windows орчинд PIT 1.16.1 иногда pre-scan дээр `No mutations found` өгсөн тул
-CI/Ubuntu эсвэл шинэ PIT хувилбараар шалгаж болно.
-`results/pit-before.txt` болон `results/pit-after.txt` дээр run-н бүртгэл хадгалагдсан.
+Эхний 8 тестэд 8 мутант амьд үлдсэн. EP/BVA заагийн шалгалтууд болон яг таг
+үнэ шалгасан assert-үүд нэмэгдсэний дараа PIT-ийн 31 мутант бүгд устсан; эцсийн
+run-д өөр амьд мутант байгаагүй тул нэмэлт PIT тест шаардагдаагүй. `pit-before.txt`
+ба `pit-after.txt` хоёрт бүрэн PIT гаралт, түүний дотор score болон `BUILD SUCCESS`
+хадгалагдсан.
 
 ## Дүгнэлт
 
